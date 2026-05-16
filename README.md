@@ -1,15 +1,79 @@
-# What is this?
+# NCBI Analysis: File Extensions and SBML Models
 
-The github.dev web-based editor is a lightweight editing experience that runs entirely in your browser. You can navigate files and source code repositories from GitHub, and make and commit code changes.
+Analysis script for examining file types in NCBI article downloads and identifying computational models (SBML files).
 
-There are two ways to go directly to a VS Code environment in your browser and start coding:
+## Overview
 
-* Press the . key on any repository or pull request.
-* Swap `.com` with `.dev` in the URL. For example, this repo https://github.com/github/dev becomes http://github.dev/github/dev
+This R script processes NCBI article downloads across multiple disease categories and generates:
 
-Preview the gif below to get a quick demo of github.dev in action.
+1. A visualization of file type distributions showing that NCBI downloads contain mostly metadata (PDFs, images, documents) rather than computational models
+2. A detailed list of SBML organisms found in a specific article (PMC6620235) that contains 20 SBML files
 
-![github dev](https://user-images.githubusercontent.com/856858/130119109-4769f2d7-9027-4bc4-a38c-10f297499e8f.gif)
+## Requirements
 
-# Why?
-It’s a quick way to edit and navigate code. It's especially useful if you want to edit multiple files at a time or take advantage of all the powerful code editing features of Visual Studio Code when making a quick change. For more information, see our [documentation](https://github.co/codespaces-editor-help).
+- R 4.0 or later
+- tidyverse
+- ggplot2
+
+Install dependencies:
+```r
+install.packages("tidyverse")
+```
+
+## Usage
+
+```bash
+Rscript ncbi_analysis.R
+```
+
+The script will read from:
+- `downloaded_ncbi_models 2/` - subdirectories containing disease summary CSVs
+- `data_manifest.csv` - manifest of all extracted files
+
+Output files are saved to `ncbi_analysis_outputs/`:
+- `01_file_extensions.png` - Bar chart of top 15 file types
+- `02_pmc6620235_sbml_organisms.csv` - Table of SBML organisms in PMC6620235
+
+## Data Structure
+
+### Input: disease_summary.csv
+One file per disease category (influenza_files, tuberculosis_files, covid_files, etc.)
+
+Columns include counts for different file types:
+- data_xml, data_json, data_csv, etc.
+- metadata_pdf, metadata_png, metadata_docx, etc.
+
+### Input: data_manifest.csv
+Complete file manifest with columns:
+- pmcid: PubMed Central article ID
+- filename: Name of the file
+- category: File type (excel, sbml_xml, pdf, etc.)
+- source: Original file path
+
+### Output: 01_file_extensions.png
+Horizontal bar chart showing count of each file type found across all downloads. Types are colored by category (DATA vs METADATA).
+
+### Output: 02_pmc6620235_sbml_organisms.csv
+CSV with three columns:
+- No.: Row number
+- Organism: Organism or model name extracted from SBML filename
+- Type: Classification (Tuberculosis, Influenza, or Other)
+
+## Key Finding
+
+NCBI article downloads contain mostly metadata files (PDFs, images, documents). Computational SBML models are rare. PMC6620235 is an example article that contains 20 SBML files, including models for tuberculosis and influenza organisms.
+
+## Script Details
+
+The script:
+1. Reads disease_summary.csv files from each disease folder
+2. Aggregates file extension counts across all diseases
+3. Creates a visualization of the top 15 file types
+4. Extracts SBML organism data from the manifest for PMC6620235
+5. Identifies organism type based on filename pattern matching
+6. Exports results as PNG and CSV files
+
+## Files
+
+- `ncbi_analysis.R` - Main analysis script
+- `README.md` - This file
